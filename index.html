@@ -1,0 +1,290 @@
+import React, { useState, useEffect } from 'react';
+import { Camera, Bird, Rabbit, Squirrel, Search, Sun, Moon, Settings, Compass, Share2, Download, X } from 'lucide-react';
+
+// --- Helper Functions and Data ---
+
+// Custom SVG icon for a Deer since it's not in the lucide-react library
+const DeerIcon = (props) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M11 17c0 2.2-1.8 4-4 4s-4-1.8-4-4v-7l-1-2h4v-3a2 2 0 012-2h4a2 2 0 012 2v3h4l-1 2v7c0 2.2-1.8 4-4 4s-4-1.8-4-4z" />
+    <path d="M12 10l-1-1" />
+    <path d="M15 10l1-1" />
+    <path d="M11 14h2" />
+    <path d="M11 17a4 4 0 014-4" />
+    <path d="M13 17a4 4 0 00-4-4" />
+  </svg>
+);
+
+// Expanded mock data with more detailed information for a more realistic app.
+const detectionsData = [
+  { id: 1, animal: 'Deer', timestamp: '2024-08-25T10:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: '98%', location: 'North Ridge', camera: 'Alpha-01' },
+  { id: 2, animal: 'Squirrel', timestamp: '2024-08-25T09:45:00Z', imageUrl: 'https://placehold.co/400x300/eab308/ffffff?text=Squirrel', confidence: '85%', location: 'Oak Grove', camera: 'Beta-02' },
+  { id: 3, animal: 'Rabbit', timestamp: '2024-08-25T09:30:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: '92%', location: 'East Meadow', camera: 'Gamma-03' },
+  { id: 4, animal: 'Bird', timestamp: '2024-08-25T09:15:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: '78%', location: 'Near Pond', camera: 'Alpha-01' },
+  { id: 5, animal: 'Deer', timestamp: '2024-08-25T09:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: '99%', location: 'North Ridge', camera: 'Alpha-01' },
+  { id: 6, animal: 'Bird', timestamp: '2024-08-25T08:50:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: '81%', location: 'Near Pond', camera: 'Beta-02' },
+  { id: 7, animal: 'Rabbit', timestamp: '2024-08-25T08:35:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: '89%', location: 'East Meadow', camera: 'Gamma-03' },
+];
+
+// Mapping of animal types to their corresponding icons.
+const animalIcons = {
+  Deer: DeerIcon,
+  Bird: Bird,
+  Rabbit: Rabbit,
+  Squirrel: Squirrel,
+};
+
+// Function to format the timestamp for better readability.
+const formatTimestamp = (isoString) => {
+  const date = new Date(isoString);
+  const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+  return date.toLocaleString('en-US', options);
+};
+
+// --- Components ---
+
+// Component for a single detection card with detailed information on hover.
+const DetectionCard = ({ detection, onCardClick }) => {
+  const Icon = animalIcons[detection.animal];
+  const animalColorClass = {
+    Deer: 'bg-green-700',
+    Bird: 'bg-blue-700',
+    Rabbit: 'bg-amber-700',
+    Squirrel: 'bg-yellow-700',
+  }[detection.animal] || 'bg-gray-700';
+
+  return (
+    <div
+      className="relative bg-stone-800 rounded-xl overflow-hidden shadow-lg border-2 border-stone-700 cursor-pointer group"
+      onClick={() => onCardClick(detection)}
+    >
+      {/* Image container with rounded corners and overflow hidden */}
+      <div className="relative overflow-hidden rounded-t-xl">
+        <img
+          src={detection.imageUrl}
+          alt={`A detected ${detection.animal}`}
+          className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-110"
+          onError={(e) => { e.target.src = "https://placehold.co/400x300/525252/ffffff?text=Image+Unavailable"; }}
+        />
+        {/* Detection confidence overlay */}
+        <div className={`absolute bottom-2 left-2 px-3 py-1 rounded-full text-xs font-bold text-white shadow-md bg-black bg-opacity-60 backdrop-blur-sm`}>
+          Confidence: {detection.confidence}
+        </div>
+        {/* Animal tag overlay */}
+        <div className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-bold text-white shadow-md ${animalColorClass}`}>
+          {detection.animal}
+        </div>
+      </div>
+      <div className="p-4 flex items-start space-x-4">
+        {/* Icon */}
+        <div className={`p-2 rounded-full ${animalColorClass} bg-opacity-80`}>
+          {Icon && <Icon className="text-white" size={24} />}
+        </div>
+        {/* Details */}
+        <div className="flex-1">
+          <div className="font-semibold text-lg text-white capitalize">{detection.animal} Detected</div>
+          <div className="text-gray-400 text-sm mt-1">
+            <span className="font-mono">{formatTimestamp(detection.timestamp)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Reusable component for filter buttons.
+const FilterButton = ({ icon: Icon, label, active, onClick }) => {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center space-x-2 px-4 py-2 rounded-full transition duration-200 ease-in-out font-medium text-sm
+        ${active ? 'bg-orange-600 text-white shadow-lg' : 'bg-stone-700 text-gray-300 hover:bg-orange-500 hover:text-white'}`}
+    >
+      {Icon && <Icon size={18} />}
+      <span>{label}</span>
+    </button>
+  );
+};
+
+// Component for the full-screen modal to view detection details.
+const DetectionModal = ({ detection, onClose }) => {
+  if (!detection) return null;
+
+  const Icon = animalIcons[detection.animal];
+  const animalColorClass = {
+    Deer: 'text-green-400',
+    Bird: 'text-blue-400',
+    Rabbit: 'text-amber-400',
+    Squirrel: 'text-yellow-400',
+  }[detection.animal] || 'text-gray-400';
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75 backdrop-blur-sm transition-opacity duration-300">
+      <div className="bg-stone-900 rounded-2xl shadow-2xl p-6 max-w-2xl w-full relative transform scale-100 transition-transform duration-300">
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+          <X size={24} />
+        </button>
+        <div className="text-center mb-6">
+          <h2 className="text-3xl font-bold text-white mb-2">{detection.animal} Detected</h2>
+          <p className="text-gray-400 text-sm">{formatTimestamp(detection.timestamp)}</p>
+        </div>
+        <img
+          src={detection.imageUrl}
+          alt={`A detected ${detection.animal}`}
+          className="w-full rounded-xl mb-6 shadow-xl"
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-300">
+          <div className="flex items-center space-x-2">
+            <Icon className={`text-xl ${animalColorClass}`} />
+            <span>**Animal:** {detection.animal}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Compass className="text-xl text-orange-400" />
+            <span>**Location:** {detection.location}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Camera className="text-xl text-cyan-400" />
+            <span>**Camera ID:** {detection.camera}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className="font-bold text-gray-400">AI:</span>
+            <span>**Confidence:** {detection.confidence}</span>
+          </div>
+        </div>
+        <div className="flex justify-center space-x-4 mt-8">
+          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-orange-600 hover:bg-orange-500 transition-colors font-medium">
+            <Download size={20} />
+            <span>Download Image</span>
+          </button>
+          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-stone-700 hover:bg-stone-600 transition-colors font-medium">
+            <Share2 size={20} />
+            <span>Share</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// The main application component.
+export default function App() {
+  const [theme, setTheme] = useState('dark');
+  const [filter, setFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [detections, setDetections] = useState(detectionsData);
+  const [selectedDetection, setSelectedDetection] = useState(null);
+
+  // Function to toggle between dark and light themes.
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  // Filter and search logic combined.
+  const filteredAndSearchedDetections = detections.filter(d => {
+    const matchesFilter = filter === 'All' || d.animal === filter;
+    const matchesSearch = d.animal.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          d.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          d.camera.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  // Effect to apply the theme to the HTML element.
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
+  // Handle opening the modal with a specific detection.
+  const handleCardClick = (detection) => {
+    setSelectedDetection(detection);
+  };
+
+  // Handle closing the modal.
+  const handleCloseModal = () => {
+    setSelectedDetection(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-900 bg-cover bg-blend-multiply bg-fixed bg-neutral-800 bg-[url('https://placehold.co/1920x1080/000000/000000/camouflage-pattern')] text-gray-100 font-sans p-4 transition-colors duration-500">
+      <div className="max-w-7xl mx-auto rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md bg-black bg-opacity-40 border-2 border-green-800">
+        {/* Header with glass-morphism effect */}
+        <header className="flex items-center justify-between p-6 border-b-2 border-green-800">
+          <div className="flex items-center space-x-3">
+            <Camera className="text-orange-400" size={32} />
+            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-amber-400">
+              AI TrailCam
+            </h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            <input
+              type="text"
+              placeholder="Search detections..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="px-4 py-2 rounded-full bg-stone-700 text-white placeholder-gray-400 border-2 border-stone-600 focus:outline-none focus:border-orange-500 transition-colors"
+            />
+            <button onClick={toggleTheme} className="p-2 rounded-full text-gray-400 hover:bg-stone-700 transition-colors">
+              {theme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}
+            </button>
+            <a href="#" className="px-4 py-2 bg-orange-600 rounded-full text-sm font-medium hover:bg-orange-500 transition-colors flex items-center space-x-2">
+              <Settings size={18} />
+              <span>Settings</span>
+            </a>
+          </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="p-6">
+          <h2 className="text-2xl font-semibold mb-6 text-white">Recent Detections</h2>
+
+          {/* Filter Bar */}
+          <div className="flex flex-wrap gap-3 mb-8">
+            <FilterButton
+              label="All"
+              active={filter === 'All'}
+              onClick={() => setFilter('All')}
+            />
+            {Object.keys(animalIcons).map(animal => (
+              <FilterButton
+                key={animal}
+                label={animal}
+                icon={animalIcons[animal]}
+                active={filter === animal}
+                onClick={() => setFilter(animal)}
+              />
+            ))}
+          </div>
+
+          {/* Detections Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredAndSearchedDetections.length > 0 ? (
+              filteredAndSearchedDetections.map(detection => (
+                <DetectionCard key={detection.id} detection={detection} onCardClick={handleCardClick} />
+              ))
+            ) : (
+              <div className="col-span-full text-center text-gray-400 p-10 bg-stone-800 rounded-xl">
+                <Search className="mx-auto text-gray-500 mb-4" size={48} />
+                <p className="text-lg">No detections found for your search or filter.</p>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* Render the modal if a detection is selected */}
+      <DetectionModal detection={selectedDetection} onClose={handleCloseModal} />
+    </div>
+  );
+}
