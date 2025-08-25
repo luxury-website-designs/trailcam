@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Camera, Bird, Rabbit, Squirrel, Search, Sun, Moon, Settings, Compass, Share2, Download, X } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Camera, Bird, Rabbit, Squirrel, Deer, Search, Sun, Moon, Settings, Compass, Share2, Download, X, Calendar, ArrowDown, ArrowUp } from 'lucide-react';
 
 // --- Helper Functions and Data ---
 
@@ -26,13 +26,16 @@ const DeerIcon = (props) => (
 
 // Expanded mock data with more detailed information for a more realistic app.
 const detectionsData = [
-  { id: 1, animal: 'Deer', timestamp: '2024-08-25T10:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: '98%', location: 'North Ridge', camera: 'Alpha-01' },
-  { id: 2, animal: 'Squirrel', timestamp: '2024-08-25T09:45:00Z', imageUrl: 'https://placehold.co/400x300/eab308/ffffff?text=Squirrel', confidence: '85%', location: 'Oak Grove', camera: 'Beta-02' },
-  { id: 3, animal: 'Rabbit', timestamp: '2024-08-25T09:30:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: '92%', location: 'East Meadow', camera: 'Gamma-03' },
-  { id: 4, animal: 'Bird', timestamp: '2024-08-25T09:15:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: '78%', location: 'Near Pond', camera: 'Alpha-01' },
-  { id: 5, animal: 'Deer', timestamp: '2024-08-25T09:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: '99%', location: 'North Ridge', camera: 'Alpha-01' },
-  { id: 6, animal: 'Bird', timestamp: '2024-08-25T08:50:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: '81%', location: 'Near Pond', camera: 'Beta-02' },
-  { id: 7, animal: 'Rabbit', timestamp: '2024-08-25T08:35:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: '89%', location: 'East Meadow', camera: 'Gamma-03' },
+  { id: 1, animal: 'Deer', timestamp: '2025-08-25T10:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: 0.98, location: 'North Ridge', camera: 'Alpha-01' },
+  { id: 2, animal: 'Squirrel', timestamp: '2025-08-25T09:45:00Z', imageUrl: 'https://placehold.co/400x300/eab308/ffffff?text=Squirrel', confidence: 0.85, location: 'Oak Grove', camera: 'Beta-02' },
+  { id: 3, animal: 'Rabbit', timestamp: '2025-08-25T09:30:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: 0.92, location: 'East Meadow', camera: 'Gamma-03' },
+  { id: 4, animal: 'Bird', timestamp: '2025-08-25T09:15:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: 0.78, location: 'Near Pond', camera: 'Alpha-01' },
+  { id: 5, animal: 'Deer', timestamp: '2025-08-24T09:00:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: 0.99, location: 'North Ridge', camera: 'Alpha-01' },
+  { id: 6, animal: 'Bird', timestamp: '2025-08-24T08:50:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: 0.81, location: 'Near Pond', camera: 'Beta-02' },
+  { id: 7, animal: 'Rabbit', timestamp: '2025-08-23T08:35:00Z', imageUrl: 'https://placehold.co/400x300/f97316/ffffff?text=Rabbit', confidence: 0.89, location: 'East Meadow', camera: 'Gamma-03' },
+  { id: 8, animal: 'Deer', timestamp: '2025-08-23T07:10:00Z', imageUrl: 'https://placehold.co/400x300/22c55e/ffffff?text=Deer', confidence: 0.95, location: 'North Ridge', camera: 'Alpha-01' },
+  { id: 9, animal: 'Squirrel', timestamp: '2025-08-22T06:40:00Z', imageUrl: 'https://placehold.co/400x300/eab308/ffffff?text=Squirrel', confidence: 0.88, location: 'Oak Grove', camera: 'Beta-02' },
+  { id: 10, animal: 'Bird', timestamp: '2025-08-22T05:55:00Z', imageUrl: 'https://placehold.co/400x300/3b82f6/ffffff?text=Bird', confidence: 0.75, location: 'Near Pond', camera: 'Alpha-01' },
 ];
 
 // Mapping of animal types to their corresponding icons.
@@ -56,15 +59,17 @@ const formatTimestamp = (isoString) => {
 const DetectionCard = ({ detection, onCardClick }) => {
   const Icon = animalIcons[detection.animal];
   const animalColorClass = {
-    Deer: 'bg-green-700',
-    Bird: 'bg-blue-700',
-    Rabbit: 'bg-amber-700',
-    Squirrel: 'bg-yellow-700',
+    Deer: 'bg-emerald-700',
+    Bird: 'bg-sky-700',
+    Rabbit: 'bg-orange-700',
+    Squirrel: 'bg-amber-700',
   }[detection.animal] || 'bg-gray-700';
+
+  const confidencePercentage = Math.round(detection.confidence * 100);
 
   return (
     <div
-      className="relative bg-stone-800 rounded-xl overflow-hidden shadow-lg border-2 border-stone-700 cursor-pointer group"
+      className="relative bg-stone-900 rounded-xl overflow-hidden shadow-lg border-2 border-green-900/50 cursor-pointer group"
       onClick={() => onCardClick(detection)}
     >
       {/* Image container with rounded corners and overflow hidden */}
@@ -77,7 +82,7 @@ const DetectionCard = ({ detection, onCardClick }) => {
         />
         {/* Detection confidence overlay */}
         <div className={`absolute bottom-2 left-2 px-3 py-1 rounded-full text-xs font-bold text-white shadow-md bg-black bg-opacity-60 backdrop-blur-sm`}>
-          Confidence: {detection.confidence}
+          Confidence: {confidencePercentage}%
         </div>
         {/* Animal tag overlay */}
         <div className={`absolute top-2 right-2 px-3 py-1 rounded-full text-xs font-bold text-white shadow-md ${animalColorClass}`}>
@@ -107,7 +112,7 @@ const FilterButton = ({ icon: Icon, label, active, onClick }) => {
     <button
       onClick={onClick}
       className={`flex items-center space-x-2 px-4 py-2 rounded-full transition duration-200 ease-in-out font-medium text-sm
-        ${active ? 'bg-orange-600 text-white shadow-lg' : 'bg-stone-700 text-gray-300 hover:bg-orange-500 hover:text-white'}`}
+        ${active ? 'bg-amber-600 text-white shadow-lg' : 'bg-green-900/50 text-gray-300 hover:bg-amber-500 hover:text-white'}`}
     >
       {Icon && <Icon size={18} />}
       <span>{label}</span>
@@ -121,15 +126,15 @@ const DetectionModal = ({ detection, onClose }) => {
 
   const Icon = animalIcons[detection.animal];
   const animalColorClass = {
-    Deer: 'text-green-400',
-    Bird: 'text-blue-400',
-    Rabbit: 'text-amber-400',
-    Squirrel: 'text-yellow-400',
+    Deer: 'text-emerald-400',
+    Bird: 'text-sky-400',
+    Rabbit: 'text-orange-400',
+    Squirrel: 'text-amber-400',
   }[detection.animal] || 'text-gray-400';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75 backdrop-blur-sm transition-opacity duration-300">
-      <div className="bg-stone-900 rounded-2xl shadow-2xl p-6 max-w-2xl w-full relative transform scale-100 transition-transform duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-80 backdrop-blur-md transition-opacity duration-300">
+      <div className="bg-stone-900 rounded-2xl shadow-2xl p-6 max-w-2xl w-full relative transform scale-100 transition-transform duration-300 border-2 border-green-900/50">
         <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
           <X size={24} />
         </button>
@@ -148,7 +153,7 @@ const DetectionModal = ({ detection, onClose }) => {
             <span>**Animal:** {detection.animal}</span>
           </div>
           <div className="flex items-center space-x-2">
-            <Compass className="text-xl text-orange-400" />
+            <Compass className="text-xl text-amber-400" />
             <span>**Location:** {detection.location}</span>
           </div>
           <div className="flex items-center space-x-2">
@@ -157,19 +162,61 @@ const DetectionModal = ({ detection, onClose }) => {
           </div>
           <div className="flex items-center space-x-2">
             <span className="font-bold text-gray-400">AI:</span>
-            <span>**Confidence:** {detection.confidence}</span>
+            <span>**Confidence:** {Math.round(detection.confidence * 100)}%</span>
           </div>
         </div>
         <div className="flex justify-center space-x-4 mt-8">
-          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-orange-600 hover:bg-orange-500 transition-colors font-medium">
+          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-amber-600 hover:bg-amber-500 transition-colors font-medium text-white">
             <Download size={20} />
             <span>Download Image</span>
           </button>
-          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-stone-700 hover:bg-stone-600 transition-colors font-medium">
+          <button className="flex items-center space-x-2 px-6 py-3 rounded-full bg-green-900/50 hover:bg-green-800/50 transition-colors font-medium text-white">
             <Share2 size={20} />
             <span>Share</span>
           </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+// Analytics component to display simple stats
+const AnalyticsDashboard = ({ detections }) => {
+  // Simple aggregation for demonstration
+  const animalCounts = detections.reduce((acc, detection) => {
+    acc[detection.animal] = (acc[detection.animal] || 0) + 1;
+    return acc;
+  }, {});
+
+  const totalDetections = detections.length;
+
+  return (
+    <div className="p-6 bg-stone-900 rounded-xl shadow-lg border-2 border-green-900/50 mb-6">
+      <h3 className="text-xl font-semibold mb-4 text-white">Detection Analytics</h3>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {Object.keys(animalIcons).map(animal => {
+          const count = animalCounts[animal] || 0;
+          const percentage = totalDetections > 0 ? ((count / totalDetections) * 100).toFixed(1) : 0;
+          const Icon = animalIcons[animal];
+          const animalColorClass = {
+            Deer: 'bg-emerald-700',
+            Bird: 'bg-sky-700',
+            Rabbit: 'bg-orange-700',
+            Squirrel: 'bg-amber-700',
+          }[animal] || 'bg-gray-700';
+
+          return (
+            <div key={animal} className="flex items-center p-4 bg-green-950/40 rounded-lg space-x-3">
+              <div className={`p-2 rounded-full ${animalColorClass} bg-opacity-80`}>
+                <Icon size={24} className="text-white" />
+              </div>
+              <div>
+                <div className="font-semibold text-white">{animal}</div>
+                <div className="text-gray-400 text-sm">{count} detections ({percentage}%)</div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -180,7 +227,8 @@ export default function App() {
   const [theme, setTheme] = useState('dark');
   const [filter, setFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
-  const [detections, setDetections] = useState(detectionsData);
+  const [sortOrder, setSortOrder] = useState('newest'); // 'newest' or 'oldest'
+  const [dateRange, setDateRange] = useState('All Time'); // 'All Time', 'Today', 'Last 7 Days'
   const [selectedDetection, setSelectedDetection] = useState(null);
 
   // Function to toggle between dark and light themes.
@@ -188,14 +236,40 @@ export default function App() {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
-  // Filter and search logic combined.
-  const filteredAndSearchedDetections = detections.filter(d => {
-    const matchesFilter = filter === 'All' || d.animal === filter;
-    const matchesSearch = d.animal.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          d.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          d.camera.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
+  // Memoized filtered and sorted list to optimize performance
+  const filteredAndSortedDetections = useMemo(() => {
+    let filteredList = detectionsData.filter(d => {
+      const matchesFilter = filter === 'All' || d.animal === filter;
+      const matchesSearch = d.animal.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        d.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        d.camera.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const now = new Date();
+      let matchesDateRange = true;
+      const detectionDate = new Date(d.timestamp);
+
+      if (dateRange === 'Today') {
+        matchesDateRange = detectionDate.getDate() === now.getDate() &&
+                           detectionDate.getMonth() === now.getMonth() &&
+                           detectionDate.getFullYear() === now.getFullYear();
+      } else if (dateRange === 'Last 7 Days') {
+        const sevenDaysAgo = new Date(now);
+        sevenDaysAgo.setDate(now.getDate() - 7);
+        matchesDateRange = detectionDate >= sevenDaysAgo;
+      }
+      return matchesFilter && matchesSearch && matchesDateRange;
+    });
+
+    // Apply sorting
+    if (sortOrder === 'newest') {
+      filteredList.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    } else {
+      filteredList.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    }
+
+    return filteredList;
+  }, [filter, searchTerm, sortOrder, dateRange]);
+
 
   // Effect to apply the theme to the HTML element.
   useEffect(() => {
@@ -218,27 +292,38 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-neutral-900 bg-cover bg-blend-multiply bg-fixed bg-neutral-800 bg-[url('https://placehold.co/1920x1080/000000/000000/camouflage-pattern')] text-gray-100 font-sans p-4 transition-colors duration-500">
-      <div className="max-w-7xl mx-auto rounded-3xl shadow-2xl overflow-hidden backdrop-blur-md bg-black bg-opacity-40 border-2 border-green-800">
+      <div className="max-w-7xl mx-auto rounded-3xl shadow-2xl overflow-hidden backdrop-blur-sm bg-black bg-opacity-40 border-2 border-green-800">
         {/* Header with glass-morphism effect */}
-        <header className="flex items-center justify-between p-6 border-b-2 border-green-800">
-          <div className="flex items-center space-x-3">
-            <Camera className="text-orange-400" size={32} />
-            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-amber-400">
+        <header className="flex flex-col sm:flex-row items-center justify-between p-6 border-b-2 border-green-800/60 sticky top-0 z-10">
+          <div className="flex items-center space-x-3 mb-4 sm:mb-0">
+            <Camera className="text-amber-400" size={32} />
+            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-orange-400">
               AI TrailCam
             </h1>
           </div>
           <div className="flex items-center space-x-4">
-            <input
-              type="text"
-              placeholder="Search detections..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="px-4 py-2 rounded-full bg-stone-700 text-white placeholder-gray-400 border-2 border-stone-600 focus:outline-none focus:border-orange-500 transition-colors"
-            />
-            <button onClick={toggleTheme} className="p-2 rounded-full text-gray-400 hover:bg-stone-700 transition-colors">
+            <div className="relative w-full sm:w-auto">
+              <input
+                type="text"
+                placeholder="Search detections..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 rounded-full bg-stone-700 text-white placeholder-gray-400 border-2 border-stone-600 focus:outline-none focus:border-amber-500 transition-colors w-full"
+              />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                >
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+            <button onClick={toggleTheme} className="p-2 rounded-full text-gray-400 hover:bg-stone-700 transition-colors hidden sm:block">
               {theme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}
             </button>
-            <a href="#" className="px-4 py-2 bg-orange-600 rounded-full text-sm font-medium hover:bg-orange-500 transition-colors flex items-center space-x-2">
+            <a href="#" className="px-4 py-2 bg-amber-600 rounded-full text-sm font-medium hover:bg-amber-500 transition-colors flex items-center space-x-2">
               <Settings size={18} />
               <span>Settings</span>
             </a>
@@ -249,8 +334,11 @@ export default function App() {
         <main className="p-6">
           <h2 className="text-2xl font-semibold mb-6 text-white">Recent Detections</h2>
 
-          {/* Filter Bar */}
-          <div className="flex flex-wrap gap-3 mb-8">
+          <AnalyticsDashboard detections={filteredAndSortedDetections} />
+
+          {/* Filter and Sort Bar */}
+          <div className="flex flex-wrap gap-3 mb-8 items-center">
+            <span className="text-gray-400 text-sm font-medium">Filter By:</span>
             <FilterButton
               label="All"
               active={filter === 'All'}
@@ -265,16 +353,41 @@ export default function App() {
                 onClick={() => setFilter(animal)}
               />
             ))}
+            <div className="relative flex-1">
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                className="w-full sm:w-48 px-4 py-2 rounded-full bg-green-900/50 text-gray-300 border-2 border-green-900/50 appearance-none focus:outline-none focus:border-amber-500 pr-10"
+              >
+                <option value="All Time">All Time</option>
+                <option value="Today">Today</option>
+                <option value="Last 7 Days">Last 7 Days</option>
+              </select>
+              <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            </div>
+            <div className="relative flex-1">
+              <select
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                className="w-full sm:w-40 px-4 py-2 rounded-full bg-green-900/50 text-gray-300 border-2 border-green-900/50 appearance-none focus:outline-none focus:border-amber-500 pr-10"
+              >
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                {sortOrder === 'newest' ? <ArrowDown size={18} /> : <ArrowUp size={18} />}
+              </span>
+            </div>
           </div>
 
           {/* Detections Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredAndSearchedDetections.length > 0 ? (
-              filteredAndSearchedDetections.map(detection => (
+            {filteredAndSortedDetections.length > 0 ? (
+              filteredAndSortedDetections.map(detection => (
                 <DetectionCard key={detection.id} detection={detection} onCardClick={handleCardClick} />
               ))
             ) : (
-              <div className="col-span-full text-center text-gray-400 p-10 bg-stone-800 rounded-xl">
+              <div className="col-span-full text-center text-gray-400 p-10 bg-stone-900 rounded-xl border-2 border-green-900/50">
                 <Search className="mx-auto text-gray-500 mb-4" size={48} />
                 <p className="text-lg">No detections found for your search or filter.</p>
               </div>
