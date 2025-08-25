@@ -4,9 +4,13 @@ import { Camera, Bird, Rabbit, Squirrel, Deer, Search, Sun, Moon, Settings, Comp
 // --- Helper Functions and Data ---
 
 // Custom SVG icon for a Deer since it's not in the lucide-react library
+// FIX: Added width and height attributes to the SVG to prevent it from expanding.
+// The `props` object is now spread directly onto the SVG element.
 const DeerIcon = (props) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
+    width={props.size || 24}
+    height={props.size || 24}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -92,7 +96,8 @@ const DetectionCard = ({ detection, onCardClick }) => {
       <div className="p-4 flex items-start space-x-4">
         {/* Icon */}
         <div className={`p-2 rounded-full ${animalColorClass} bg-opacity-80`}>
-          {Icon && <Icon className="text-white" size={24} />}
+          {/* FIX: Passing size prop to the Icon component for proper scaling. */}
+          {Icon && <Icon size={24} className="text-white" />}
         </div>
         {/* Details */}
         <div className="flex-1">
@@ -149,15 +154,16 @@ const DetectionModal = ({ detection, onClose }) => {
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-300">
           <div className="flex items-center space-x-2">
-            <Icon className={`text-xl ${animalColorClass}`} />
+            {/* FIX: Passing size prop to the Icon component for proper scaling. */}
+            <Icon size={20} className={`text-xl ${animalColorClass}`} />
             <span>**Animal:** {detection.animal}</span>
           </div>
           <div className="flex items-center space-x-2">
-            <Compass className="text-xl text-amber-400" />
+            <Compass className="text-xl text-amber-400" size={20} />
             <span>**Location:** {detection.location}</span>
           </div>
           <div className="flex items-center space-x-2">
-            <Camera className="text-xl text-cyan-400" />
+            <Camera className="text-xl text-cyan-400" size={20} />
             <span>**Camera ID:** {detection.camera}</span>
           </div>
           <div className="flex items-center space-x-2">
@@ -208,6 +214,7 @@ const AnalyticsDashboard = ({ detections }) => {
           return (
             <div key={animal} className="flex items-center p-4 bg-green-950/40 rounded-lg space-x-3">
               <div className={`p-2 rounded-full ${animalColorClass} bg-opacity-80`}>
+                {/* FIX: Passing size prop to the Icon component for proper scaling. */}
                 <Icon size={24} className="text-white" />
               </div>
               <div>
